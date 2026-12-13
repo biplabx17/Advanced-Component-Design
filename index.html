@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Component Design</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2ff;
+    margin: 0;
+    padding: 30px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    color: #312e81;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    margin: 20px 0;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px #0001;
+}
+
+button {
+    background: #4f46e5;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #3730a3;
+}
+
+input {
+    padding: 10px;
+    width: 100%;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.tab-content {
+    padding: 20px;
+    background: #eef2ff;
+    margin-top: 10px;
+}
+
+#message {
+    color: green;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Advanced Component Design</h1>
+<p style="text-align:center">
+Reusable Components and Custom Event Handling
+</p>
+
+<!-- COMPONENT 1 -->
+<div class="card">
+    <h2>1. Counter Component</h2>
+
+    <advanced-counter></advanced-counter>
+</div>
+
+<!-- COMPONENT 2 -->
+<div class="card">
+    <h2>2. Tab Component</h2>
+
+    <content-tabs></content-tabs>
+</div>
+
+<!-- COMPONENT 3 -->
+<div class="card">
+    <h2>3. Registration Form</h2>
+
+    <registration-form></registration-form>
+
+    <p id="message"></p>
+</div>
+
+</div>
+
+<script>
+
+// COMPONENT 1: COUNTER
+
+class AdvancedCounter extends HTMLElement {
+
+    constructor() {
+        super();
+
+        this.count = 0;
+    }
+
+    connectedCallback() {
+
+        this.innerHTML = `
+            <h3>Count: <span id="count">0</span></h3>
+
+            <button id="increase">Increase</button>
+            <button id="decrease">Decrease</button>
+            <button id="reset">Reset</button>
+        `;
+
+        this.querySelector("#increase").onclick = () => {
+            this.count++;
+            this.update();
+        };
+
+        this.querySelector("#decrease").onclick = () => {
+            this.count--;
+            this.update();
+        };
+
+        this.querySelector("#reset").onclick = () => {
+            this.count = 0;
+            this.update();
+        };
+    }
+
+    update() {
+
+        this.querySelector("#count").textContent = this.count;
+
+        this.dispatchEvent(new CustomEvent("countchange", {
+            detail: { count: this.count },
+            bubbles: true
+        }));
+    }
+}
+
+customElements.define("advanced-counter", AdvancedCounter);
+
+
+// COMPONENT 2: TABS
+
+class ContentTabs extends HTMLElement {
+
+    connectedCallback() {
+
+        this.innerHTML = `
+            <button data-tab="home">Home</button>
+            <button data-tab="about">About</button>
+            <button data-tab="services">Services</button>
+
+            <div class="tab-content" id="content">
+                Welcome to Home Section!
+            </div>
+        `;
+
+        this.querySelectorAll("button").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const tab = button.dataset.tab;
+
+                const contents = {
+                    home: "Welcome to Home Section!",
+                    about: "This is the About Section.",
+                    services: "Explore Our Services."
+                };
+
+                this.querySelector("#content").textContent =
+                    contents[tab];
+
+                this.dispatchEvent(new CustomEvent("tabchange", {
+                    detail: { selectedTab: tab },
+                    bubbles: true
+                }));
+            });
+        });
+    }
+}
+
+customElements.define("content-tabs", ContentTabs);
+
+
+// COMPONENT 3: REGISTRATION FORM
+
+class RegistrationForm extends HTMLElement {
+
+    connectedCallback() {
+
+        this.innerHTML = `
+            <form id="registerForm">
+
+                <input type="text"
+                id="name"
+                placeholder="Enter your name"
+                required>
+
+                <input type="email"
+                id="email"
+                placeholder="Enter your email"
+                required>
+
+                <button type="submit">
+                    Register
+                </button>
+
+            </form>
+        `;
+
+        this.querySelector("form").addEventListener(
+            "submit", (event) => {
+
+                event.preventDefault();
+
+                const name = this.querySelector("#name").value;
+                const email = this.querySelector("#email").value;
+
+                this.dispatchEvent(new CustomEvent(
+                    "registration",
+                    {
+                        detail: {
+                            name: name,
+                            email: email
+                        },
+                        bubbles: true
+                    }
+                ));
+            }
+        );
+    }
+}
+
+customElements.define(
+    "registration-form",
+    RegistrationForm
+);
+
+
+// PARENT COMPONENT EVENT HANDLING
+
+document.addEventListener("registration", (event) => {
+
+    document.querySelector("#message").textContent =
+        "Registration Successful! Welcome " +
+        event.detail.name;
+});
+
+</script>
+
+</body>
+</html>
